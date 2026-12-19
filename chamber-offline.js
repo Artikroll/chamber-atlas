@@ -1,4 +1,4 @@
-const KEY='chamber-atlas-mobile-v10',ROOT=new URL('./',self.location.href);
+const KEY='chamber-atlas-mobile-v11',ROOT=new URL('./',self.location.href);
 const entry=new URL('index.html',ROOT).href;
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
@@ -8,12 +8,12 @@ self.addEventListener('fetch',ev=>{
  const path=u.pathname.slice(ROOT.pathname.length);
  if((path===''||path==='index.html')&&req.mode==='navigate'){
   ev.respondWith((async()=>{
-   let existing=await caches.match(entry,{cacheName:KEY});
+   let existing=await caches.match(entry,{cacheName:KEY})||await caches.match(entry,{cacheName:'chamber-atlas-mobile-v10'});
    const remote=fetch(req).then(r=>r.ok?r:existing||r).catch(()=>existing||Response.error());
-   return existing?Promise.race([remote,new Promise(k=>setTimeout(()=>k(existing),1700))]):remote
+   return existing&&!u.searchParams.has('v')?Promise.race([remote,new Promise(k=>setTimeout(()=>k(existing),1700))]):remote
   })());return;
  }
  if(/^[a-z]+-(?:plan-[a-f0-9]{8}\.png|[a-f0-9]{10}\.json)$/.test(path)){
- ev.respondWith(caches.match(u.href,{cacheName:KEY}).then(r=>r||fetch(req)))
+ ev.respondWith(caches.match(u.href,{cacheName:KEY}).then(async r=>r||await caches.match(u.href,{cacheName:'chamber-atlas-mobile-v10'})||fetch(req)))
  }
 });
